@@ -1,0 +1,90 @@
+from datetime import date
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, Form, Request
+from fastapi.templating import Jinja2Templates
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from starlette.responses import RedirectResponse
+
+from .database import get_db
+from .models import Account, Category, Transaction
+
+router = APIRouter()
+templates = Jinja2Templates(directory="templates")
+
+def _effect(category_type: str, amount: Decimal, status: str) -> Decimal:
+    if status != "completed":
+        return Decimal("0.00")
+    return amount if category_type == "income" else -amount
+
+
+def _get_account_for_update(db: Session, account_id: int) -> Account:
+    account = db.scalar(select(Account).where(Account.id == account_id).with_for_update())
+    return account
+
+@router.get("/", name="index")
+def index(
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    accounts = db.scalars(select(Account)).all()
+    categories = db.scalars(select(Category)).all()
+
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={
+            "accounts": accounts,
+            "categories": categories,
+            "today": date.today(),
+        },
+    )
+
+@router.post("/accounts", name="create_account")
+def create_account(
+    name: str = Form(...),
+    balance: Decimal = Form(Decimal("0.00")),
+    db: Session = Depends(get_db),
+):
+    name = name.strip()
+    db.add(Account(name=name, balance=balance))
+    db.commit()
+
+    return RedirectResponse(url="/", status_code=303)
+
+@router.post("/categories", name="create_category")
+def create_category(
+    name: str = Form(...),
+    type: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    name = name.strip()
+    db.add(Category(name=name, type=type))
+    db.commit()
+
+    return RedirectResponse(url="/", status_code=303)
+
+@router.post("/transactions", name="create_transaction")
+def create_transaction(
+    account_id: int = Form(...),
+    category_id: int = Form(...),
+    amount: Decimal = Form(...),
+    status: str = Form("completed"),
+    transaction_date: date = Form(..., alias="date"),
+    db: Session = Depends(get_db),
+):
+    category = db.get(Category, category_id)
+    account = _get_account_for_update(db, account_id)
+    transaction = Transaction(
+        account_id=account_id,
+        category_id=category_id,
+        amount=amount,
+        status=status,
+        date=transaction_date,
+    )
+    account.balance += _effect(category.type, amount, status)
+    db.add(transaction)
+    db.commit()
+
+    return RedirectResponse(url="/", status_code=303)
