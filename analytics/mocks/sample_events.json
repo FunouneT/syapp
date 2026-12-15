@@ -1,0 +1,125 @@
+[
+  {
+    "event_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+    "event_type": "transaction.created",
+    "event_version": "1.0",
+    "occurred_at": "2026-12-14T09:15:00Z",
+    "producer": "finance-api",
+    "payload": {
+      "transaction_id": 101,
+      "account_id": 1,
+      "category_id": 4,
+      "amount": "1450.00",
+      "status": "pending",
+      "date": "2026-12-14"
+    }
+  },
+  {
+    "event_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+    "event_type": "transaction.created",
+    "event_version": "1.0",
+    "occurred_at": "2026-12-14T09:15:00Z",
+    "producer": "finance-api",
+    "payload": {
+      "transaction_id": 101,
+      "account_id": 1,
+      "category_id": 4,
+      "amount": "1450.00",
+      "status": "pending",
+      "date": "2026-12-14"
+    }
+  },
+  {
+    "event_id": "3c8518a6-7f4e-4b3e-9a44-5c11c9e2d8b1",
+    "event_type": "transaction.updated",
+    "event_version": "1.0",
+    "occurred_at": "2026-12-14T09:18:30Z",
+    "producer": "finance-api",
+    "payload": {
+      "transaction_id": 101,
+      "account_id": 1,
+      "category_id": 4,
+      "previous_amount": "1450.00",
+      "amount": "1600.00",
+      "status": "pending",
+      "date": "2026-12-14"
+    }
+  },
+  {
+    "event_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+    "event_type": "transaction.status_changed",
+    "event_version": "1.0",
+    "occurred_at": "2026-12-14T09:20:00Z",
+    "producer": "finance-api",
+    "payload": {
+      "transaction_id": 101,
+      "account_id": 1,
+      "category_id": 4,
+      "amount": "1600.00",
+      "previous_status": "pending",
+      "status": "completed",
+      "date": "2026-12-14"
+    }
+  },
+  {
+    "event_id": "7f3e2a10-4c9d-4e8a-8b12-9d0f2e1c4a55",
+    "event_type": "transaction.deleted",
+    "event_version": "1.0",
+    "occurred_at": "2026-12-14T09:25:00Z",
+    "producer": "finance-api",
+    "payload": {
+      "transaction_id": 101,
+      "account_id": 1,
+      "category_id": 4,
+      "amount": "1600.00",
+      "status": "cancelled",
+      "date": "2026-12-14",
+      "is_deleted": true
+    }
+  },
+  {
+    "event_id": "8a4c1b22-6d5e-4f7a-9c10-112233445501",
+    "event_type": "transaction.created",
+    "event_version": "1.0",
+    "occurred_at": "2026-12-14T10:00:00Z",
+    "producer": "finance-api",
+    "payload": {
+      "transaction_id": 102,
+      "account_id": 1,
+      "category_id": 1,
+      "amount": "85000.00",
+      "status": "completed",
+      "date": "2026-12-14"
+    }
+  },
+  {
+    "event_id": "8a4c1b22-6d5e-4f7a-9c10-112233445502",
+    "event_type": "transaction.created",
+    "event_version": "1.0",
+    "occurred_at": "2026-12-14T12:15:00Z",
+    "producer": "finance-api",
+    "payload": {
+      "transaction_id": 103,
+      "account_id": 2,
+      "category_id": 3,
+      "amount": "2340.50",
+      "status": "completed",
+      "date": "2026-12-14"
+    }
+  },
+  {
+    "event_id": "8a4c1b22-6d5e-4f7a-9c10-112233445503",
+    "event_type": "transaction.created",
+    "event_version": "1.0",
+    "occurred_at": "2026-12-14T15:00:00Z",
+    "producer": "finance-api",
+    "payload": {
+      "transaction_id": 104,
+      "account_id": 2,
+      "category_id": 6,
+      "amount": "750.00",
+      "status": "cancelled",
+      "date": "2026-12-14"
+    }
+  }
+]
