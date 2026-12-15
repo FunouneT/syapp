@@ -9,6 +9,7 @@ from starlette.responses import RedirectResponse
 
 from .database import get_db
 from .models import Account, Category, Transaction
+from .events import save_transaction_created_event
 
 router = APIRouter()
 templates = Jinja2Templates(directory="templates")
@@ -86,5 +87,8 @@ def create_transaction(
     account.balance += _effect(category.type, amount, status)
     db.add(transaction)
     db.commit()
+    db.refresh(transaction)
+
+    save_transaction_created_event(transaction)
 
     return RedirectResponse(url="/", status_code=303)

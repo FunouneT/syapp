@@ -9,3 +9,6 @@ __pycache__/
 .dist/
 build/
 .idea/
+events/
+alembic/
+syapp.egg-info/
