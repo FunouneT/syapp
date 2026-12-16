@@ -1,34 +1,53 @@
 CREATE DATABASE IF NOT EXISTS finance_analytics;
 
+CREATE TABLE IF NOT EXISTS finance_analytics.transactions_state
+(
+    transaction_id UInt64,
+    account_id UInt64,
+    category_id UInt64,
+    amount Decimal(18, 2),
+    operation_date Date,
+    status LowCardinality(String),
+    is_deleted UInt8,
+    last_event_id String,
+    last_event_type LowCardinality(String),
+    last_occurred_at DateTime64(6)
+)
+ENGINE = ReplacingMergeTree(last_occurred_at)
+ORDER BY transaction_id;
+
 CREATE TABLE IF NOT EXISTS finance_analytics.daily_category_stats
 (
     date Date,
-    category_id String,
+    account_name String,
     category_name String,
-    direction String,
+    direction LowCardinality(String),
     tx_count UInt64,
     total_amount Decimal(18, 2)
 )
-ENGINE = MergeTree()
-ORDER BY (date, category_id, direction);
+ENGINE = MergeTree
+ORDER BY (date, account_name, category_name, direction);
 
--- 1. Итоги по категориям и направлениям
-CREATE OR REPLACE VIEW finance_analytics.v_category_totals AS
+CREATE OR REPLACE VIEW finance_analytics.v_account_summary AS
+WITH base_agg AS (
+    SELECT
+        account_name,
+        direction,
+        sum(tx_count) AS tx_count,
+        sum(total_amount) AS total_amount
+    FROM finance_analytics.daily_category_stats
+    GROUP BY
+        account_name,
+        direction
+)
 SELECT
-    date,
+    account_name,
     direction,
-    category_id,
-    category_name,
-    sum(tx_count) AS tx_count,
-    sum(total_amount) AS total_amount
-FROM finance_analytics.daily_category_stats
-GROUP BY
-    date,
-    direction,
-    category_id,
-    category_name;
+    tx_count,
+    total_amount,
+    round(total_amount / nullIf(tx_count, 0), 2) AS avg_tx_amount
+FROM base_agg;
 
--- 2. Дневная динамика доходов, расходов и чистого баланса
 CREATE OR REPLACE VIEW finance_analytics.v_daily_cashflow AS
 SELECT
     date,
@@ -38,18 +57,26 @@ SELECT
 FROM finance_analytics.daily_category_stats
 GROUP BY date;
 
--- 3. Доля каждой категории расходов в общих расходах
 CREATE OR REPLACE VIEW finance_analytics.v_expense_shares AS
+WITH expense_rows AS (
+    SELECT
+        account_name,
+        category_name,
+        sum(total_amount) AS expense_amount
+    FROM finance_analytics.daily_category_stats
+    WHERE direction = 'expense'
+    GROUP BY
+        account_name,
+        category_name
+),
+total_expenses AS (
+    SELECT sum(expense_amount) AS total_expense_amount
+    FROM expense_rows
+)
 SELECT
-    category_id,
-    category_name,
-    sum(total_amount) AS category_expense,
-    round(
-        100.0 * sum(total_amount) / nullIf(sum(sum(total_amount)) OVER (), 0),
-        2
-    ) AS expense_share_pct
-FROM finance_analytics.daily_category_stats
-WHERE direction = 'expense'
-GROUP BY
-    category_id,
-    category_name;
+    e.account_name,
+    e.category_name,
+    e.expense_amount,
+    round(100.0 * e.expense_amount / nullIf(t.total_expense_amount, 0), 2) AS share_pct
+FROM expense_rows AS e
+CROSS JOIN total_expenses AS t;
