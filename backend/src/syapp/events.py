@@ -1,12 +1,10 @@
 import json
 
 from datetime import datetime, timezone
-from pathlib import Path
 from uuid import uuid4
 
-from .models import Transaction
-
-EVENTS_DIR = Path(__file__).resolve().parent.parent / "events"
+from syapp.models import Transaction
+from syapp.paths import EVENTS_DIR
 
 def save_transaction_created_event(transaction: Transaction):
 

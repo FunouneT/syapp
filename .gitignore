@@ -10,5 +10,5 @@ __pycache__/
 build/
 .idea/
 events/
-alembic/
+backend/alembic/
 syapp.egg-info/
