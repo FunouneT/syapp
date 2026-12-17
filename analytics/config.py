@@ -67,6 +67,12 @@ class PipelineSettings:
             os.getenv("SAMPLE_EVENTS_MOCK_PATH", str(MOCKS_DIR / "sample_events.json"))
         )
     )
+    max_batches: int = field(
+        default_factory=lambda: int(os.getenv("ANALYTICS_MAX_BATCHES", "1"))
+    )
+    max_empty_polls: int = field(
+        default_factory=lambda: int(os.getenv("ANALYTICS_MAX_EMPTY_POLLS", "20"))
+    )
 
 
 def get_settings() -> PipelineSettings:

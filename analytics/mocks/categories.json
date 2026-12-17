@@ -1,32 +1,14 @@
 [
-  {
-    "id": 1,
-    "name": "Зарплата и выплаты",
-    "type": "income"
-  },
-  {
-    "id": 2,
-    "name": "Проектная работа и бонусы",
-    "type": "income"
-  },
-  {
-    "id": 3,
-    "name": "Продукты и супермаркеты",
-    "type": "expense"
-  },
-  {
-    "id": 4,
-    "name": "Транспорт и поездки",
-    "type": "expense"
-  },
-  {
-    "id": 5,
-    "name": "Подписки и сервисы",
-    "type": "expense"
-  },
-  {
-    "id": 6,
-    "name": "Кафе и быстрое питание",
-    "type": "expense"
-  }
+    {"id": 1, "name": "Продукты", "type": "expense"},
+    {"id": 3, "name": "Транспорт", "type": "expense"},
+    {"id": 4, "name": "Кафе и рестораны", "type": "expense"},
+    {"id": 6, "name": "Подписки", "type": "expense"},
+    {"id": 10, "name": "Связь и интернет", "type": "expense"},
+    {"id": 20, "name": "Здоровье", "type": "expense"},
+    {"id": 25, "name": "Дом и быт", "type": "expense"},
+    {"id": 26, "name": "Развлечения", "type": "expense"},
+    {"id": 30, "name": "Зарплата", "type": "income"},
+    {"id": 40, "name": "Фриланс", "type": "income"},
+    {"id": 45, "name": "Кэшбэк и проценты", "type": "income"}
 ]
+
