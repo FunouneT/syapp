@@ -4,13 +4,34 @@ services:
     container_name: syapp-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: syapp
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-syapp}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - syapp_postgres_data:/var/lib/postgresql/data
+    networks:
+      - syapp_net
+
+  app:
+    build: .
+    container_name: syapp-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-syapp}
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    depends_on:
+      - postgres
+    networks:
+      - syapp_net
 
 volumes:
   syapp_postgres_data:
+
+networks:
+  syapp_net:
+    driver: bridge
