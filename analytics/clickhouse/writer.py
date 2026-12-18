@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from collections import defaultdict
-from datetime import datetime, timezone
-from decimal import Decimal
 import json
+from collections import defaultdict
+from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Any
 from urllib import error, parse, request
 
@@ -22,9 +22,9 @@ def _to_ch_datetime64(value: Any) -> str:
         dt = datetime.fromisoformat(text)
 
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     else:
-        dt = dt.astimezone(timezone.utc)
+        dt = dt.astimezone(UTC)
     return dt.strftime("%Y-%m-%d %H:%M:%S.%f")
 
 
@@ -65,7 +65,8 @@ class ClickHouseWriter:
         if not rows:
             return
         body = (
-            "\n".join(json.dumps(r, ensure_ascii=False, default=str) for r in rows) + "\n"
+            "\n".join(json.dumps(r, ensure_ascii=False, default=str) for r in rows)
+            + "\n"
         ).encode("utf-8")
         self.execute(f"INSERT INTO {table} FORMAT JSONEachRow", payload=body)
 
@@ -143,9 +144,13 @@ class ClickHouseWriter:
             }
             for (k_date, k_acc, k_cat, k_dir), (cnt, total) in sorted(grouped.items())
         ]
-        self.insert_rows(f"{self._settings.database}.{self._settings.table}", rows_to_insert)
+        self.insert_rows(
+            f"{self._settings.database}.{self._settings.table}", rows_to_insert
+        )
 
-    def apply_events(self, events: list[dict[str, Any]], catalog: LookupCatalog) -> None:
+    def apply_events(
+        self, events: list[dict[str, Any]], catalog: LookupCatalog
+    ) -> None:
         if not events:
             return
 

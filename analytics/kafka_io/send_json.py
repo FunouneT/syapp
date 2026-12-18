@@ -43,7 +43,9 @@ def send_json_file(
 
 def main() -> None:
     settings = get_settings()
-    parser = argparse.ArgumentParser(description="Отправка мок-событий из JSON в Kafka.")
+    parser = argparse.ArgumentParser(
+        description="Отправка мок-событий из JSON в Kafka."
+    )
     parser.add_argument("--file", type=Path, default=settings.sample_events_file)
     parser.add_argument("--topic", default=settings.kafka.topic)
     parser.add_argument("--bootstrap-servers", default=settings.kafka.bootstrap_servers)

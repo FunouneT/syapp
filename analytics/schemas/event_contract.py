@@ -36,7 +36,9 @@ class TransactionPayload(BaseModel):
         cleaned: dict[str, Any] = dict(data)
         raw_amount: Any = cleaned.get("amount")
         if isinstance(raw_amount, float):
-            raise ValueError("amount должен передаваться строкой или Decimal, а не float")
+            raise ValueError( # noqa: TRY004 - Pydantic v2 expects ValueError/AssertionError in @model_validator(mode="before")
+                "amount должен передаваться строкой или Decimal, а не float"
+            )
         if "is deleted" in cleaned and "is_deleted" not in cleaned:
             cleaned["is_deleted"] = cleaned["is deleted"]
         return cleaned

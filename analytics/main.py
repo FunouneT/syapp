@@ -19,15 +19,27 @@ def main() -> None:
     send_cmd = sub.add_parser("send", help="Отправить JSON-файл событий в Kafka.")
     send_cmd.add_argument("--file", type=Path, default=settings.sample_events_file)
     send_cmd.add_argument("--topic", default=settings.kafka.topic)
-    send_cmd.add_argument("--bootstrap-servers", default=settings.kafka.bootstrap_servers)
+    send_cmd.add_argument(
+        "--bootstrap-servers", default=settings.kafka.bootstrap_servers
+    )
 
-    cons_cmd = sub.add_parser("consume", help="Прочитать батч из Kafka и обновить ClickHouse.")
+    cons_cmd = sub.add_parser(
+        "consume", help="Прочитать батч из Kafka и обновить ClickHouse."
+    )
     cons_cmd.add_argument("--accounts-json", type=Path, default=settings.accounts_file)
-    cons_cmd.add_argument("--categories-json", type=Path, default=settings.categories_file)
-    cons_cmd.add_argument("--pg-dsn", default=None, help="DSN PostgreSQL (если справочники брать из БД).")
+    cons_cmd.add_argument(
+        "--categories-json", type=Path, default=settings.categories_file
+    )
+    cons_cmd.add_argument(
+        "--pg-dsn", default=None, help="DSN PostgreSQL (если справочники брать из БД)."
+    )
     cons_cmd.add_argument("--max-batches", type=int, default=settings.max_batches)
-    cons_cmd.add_argument("--max-empty-polls", type=int, default=settings.max_empty_polls)
-    cons_cmd.add_argument("--group-id", default=None, help="Переопределить consumer group id для запуска.")
+    cons_cmd.add_argument(
+        "--max-empty-polls", type=int, default=settings.max_empty_polls
+    )
+    cons_cmd.add_argument(
+        "--group-id", default=None, help="Переопределить consumer group id для запуска."
+    )
 
     args = parser.parse_args()
 
@@ -56,6 +68,7 @@ def main() -> None:
             max_empty_polls=args.max_empty_polls,
         )
         print(f"Обработано батчей: {done}")
+
 
 # Get-Content "analytics\clickhouse\checks.sql" -Raw -Encoding UTF8 |
 # docker exec -i finance_clickhouse clickhouse-client

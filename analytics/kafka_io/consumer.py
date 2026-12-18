@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import json
+from datetime import UTC, datetime
 from typing import Any
 
 from confluent_kafka import Consumer, KafkaError, Message, Producer
@@ -14,8 +14,8 @@ from analytics.schemas.event_contract import TransactionEvent
 
 def _format_ch_datetime(dt: datetime) -> str:
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")
+        dt = dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC).strftime("%Y-%m-%d %H:%M:%S.%f")
 
 
 def parse_and_enrich(raw_bytes: bytes | None, catalog: LookupCatalog) -> dict[str, Any]:
@@ -94,15 +94,19 @@ def consume_batches(
             for msg in batch:
                 try:
                     valid_items.append(parse_and_enrich(msg.value(), catalog))
-                except Exception as exc:
+                except Exception as exc: # noqa: BLE001 - route malformed/invalid events to DLQ
                     dlq_body = json.dumps(
                         {
                             "error": str(exc),
-                            "raw": (msg.value() or b"").decode("utf-8", errors="replace"),
+                            "raw": (msg.value() or b"").decode(
+                                "utf-8", errors="replace"
+                            ),
                         },
                         ensure_ascii=False,
                     ).encode("utf-8")
-                    dlq_producer.produce(topic=kafka_cfg.dlq_topic, key=msg.key(), value=dlq_body)
+                    dlq_producer.produce(
+                        topic=kafka_cfg.dlq_topic, key=msg.key(), value=dlq_body
+                    )
                     dlq_producer.poll(0)
 
             dlq_producer.flush()

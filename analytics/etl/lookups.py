@@ -48,8 +48,12 @@ class LookupCatalog:
 
 
 def load_catalog(accounts_path: Path, categories_path: Path) -> LookupCatalog:
-    raw_accounts: list[dict[str, Any]] = json.loads(accounts_path.read_text(encoding="utf-8"))
-    raw_categories: list[dict[str, Any]] = json.loads(categories_path.read_text(encoding="utf-8"))
+    raw_accounts: list[dict[str, Any]] = json.loads(
+        accounts_path.read_text(encoding="utf-8")
+    )
+    raw_categories: list[dict[str, Any]] = json.loads(
+        categories_path.read_text(encoding="utf-8")
+    )
 
     accounts: dict[int, AccountRecord] = {
         int(item["id"]): AccountRecord(

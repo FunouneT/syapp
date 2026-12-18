@@ -1,6 +1,11 @@
 """Загрузка справочников, дедупликация, схлопывание транзакций и расчёт витрин."""
 
-from analytics.etl.lookups import AccountRecord, CategoryRecord, LookupCatalog, load_catalog
+from analytics.etl.lookups import (
+    AccountRecord,
+    CategoryRecord,
+    LookupCatalog,
+    load_catalog,
+)
 
 __all__ = [
     "AccountRecord",
